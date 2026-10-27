@@ -41,5 +41,5 @@ bash ios-handoff/check-store-words.sh app/src/main/assets/index.html
 Android 打包:推上 `main`,GitHub Actions 自動打包,版本號改 `app/build.gradle.kts`(詳見 READFIRST 的打包說明)。
 
 ## 目前狀態(每次改版更新)
-- 遊戲 v3.10.3;Android v3.10.3;iPhone:尚未開始(交接文件已備妥)
+- 遊戲 v3.10.4(新增本機排行榜);Android v3.10.4;iPhone:尚未開始(交接文件已備妥)
 - 已決定:App Store 英文名稱用 Railroad Robbery;iPhone 與 iPad 都支援(通用 App)

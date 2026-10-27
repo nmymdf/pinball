@@ -39,6 +39,8 @@ git merge upstream/main
 |---|---|---|
 | v3.10.3 | 遊戲內全部英文(選 English 後整個遊戲都是英文) | 實機驗證:切英文後所有畫面字沒被切、按鈕字不爆版;檢查工具跑過 |
 
+| v3.10.4 | 本機排行榜(前十名+三個字母,`localStorage` 鍵 `pinball_train_top`、`pinball_train_name`);首頁多「排行榜」按鈕 | 實機驗證:打進榜單時輸入三個字母、關掉 App 再開排行仍在;商店文字的資料說明已同步(`docs/privacy.html`) |
+
 (之後每版加一行。)
 
 ## C. 只有爸爸那邊、iPhone 不用做

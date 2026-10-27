@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#080503">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>鐵道劫案 RAILROAD ROBBERY · 彈珠檯 v3.10.3 · 作者：ArchieKUO</title>
+<title>鐵道劫案 RAILROAD ROBBERY · 彈珠檯 v3.10.4 · 作者：ArchieKUO</title>
 <style>
 html,body{margin:0;height:100%;background:#080503;overflow:hidden;touch-action:none}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:block;position:fixed;left:0;top:0;width:100%;height:100%}
@@ -24,7 +24,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
    鐵道劫案 RAILROAD ROBBERY — 復古美式投幣彈珠檯
    作者：ArchieKUO   版本：v2.0
    ===================================================================== */
-const VERSION='v3.10.3';
+const VERSION='v3.10.4';
 const AUTHOR='作者：ArchieKUO';
 const TITLE_CN='鐵道劫案', TITLE_EN='RAILROAD ROBBERY';
 const TW=600, TH=1000, R=11, G=960, STEP=1/480, BALLS_PER_GAME=3;
@@ -211,7 +211,7 @@ const I18N_E={
 '左回彈充能完成':'Left kickback recharged','右回彈充能完成':'Right kickback recharged','微調球位置':'Nudging the ball',
 '水':'WATER','回彈':'KICK','進站開始任務':'Enter: start mission','進站加時':'Enter: +time','進車站領取超級大獎！':'Enter the Station: SUPER JACKPOT!','大獎 ':'JACKPOT ',
 'SPACE 發射':'SPACE: launch','擊落！':'Down!','車廂獎勵 結算':'CAR BONUS','機台 TILT，獎勵取消':'TILT: bonus lost',
-'按 ENTER／空白鍵／點畫面 開始':'Press ENTER / SPACE / click to start','請投幣 INSERT COIN  [C]':'INSERT COIN  [C]','按 H 查看操作說明':'Press H for help',
+'按 ENTER／空白鍵／點畫面 開始':'Press ENTER / SPACE / click to start','請投幣 INSERT COIN  [C]':'INSERT COIN  [C]','按 H 說明 · R 排行榜':'H: help  ·  R: ranking','按 H 查看操作說明':'Press H for help',
 '清晨 · 待發':'Dawn · Ready','白晝 · 煤水補給':'Day · Coal & Water','黃昏 · 貨運連線':'Dusk · Freight Line','暮色 · 環線特快':'Twilight · Loop Express','深夜 · 轉轍道岔':'Night · Switch Yard','血月 · 鐵道劫案':'Blood Moon · Robbery',
 'INSERT COIN  ·  請投幣':'INSERT COIN','任務 MISSIONS':'MISSIONS','投幣後進車站開始任務':'Insert a coin, then enter the Station','進車站可加時一次 +12 秒':'Station gives +12 s once',
 '超級大獎亮燈 → 進車站！':'Super jackpot lit: enter the Station!','四項任務完成！啟動三球多球':'All missions done! Start 3-ball multiball','把球打進中央「車站」開始':'Shoot the ball into the Station',
@@ -393,6 +393,7 @@ function gameOver(){
   if(score>hiScore){hiScore=score;try{localStorage.setItem('pinball_train_hi',String(Math.round(hiScore)));}catch(e){}banner('NEW HIGH SCORE!','新最高分！','#7dffb0',4);}
   else banner('GAME OVER','遊戲結束','#ff9a7a',3.5);
   say('遊戲結束 — 得分 '+fmt(score));
+  try{if(window.rankOnGameOver)window.rankOnGameOver(score);}catch(e){}
 }
 function nudge(dx,dy){
   if((state!=='play'&&state!=='launch')||tilted||paused)return;
@@ -971,7 +972,7 @@ function drawField(){
     const msg=credits>0?'按 ENTER／空白鍵／點畫面 開始':'請投幣 INSERT COIN  [C]';
     if(blink(1.4))T(c,msg,284,620,{f:'bold 30px '+FSANS,a:'center',c:credits>0?'#7dffb0':'#ffb36b',st:'#1b0a02',sw:6});
     T(c,'CREDITS '+credits,284,668,{f:'bold 22px monospace',a:'center',c:'#ffe27a',st:'#12080a',sw:5});
-    T(c,'按 H 查看操作說明',284,716,{f:'18px '+FSANS,a:'center',c:'#f0e2c0',st:'#12080a',sw:4});
+    T(c,'按 H 說明 · R 排行榜',284,716,{f:'18px '+FSANS,a:'center',c:'#f0e2c0',st:'#12080a',sw:4});
     goldText(c,AUTHOR+'　'+VERSION,284,830,24,'center');
   }
   c.setTransform(1,0,0,1,0,0);
@@ -1612,12 +1613,13 @@ d.innerHTML='<div style="position:absolute;left:-40px;top:-40px;right:-40px;bott
 +'<div id="hver" style="position:absolute;left:0;right:0;text-align:center;font-style:italic;font-weight:700;color:#ffd24a;font-family:Georgia,\'Noto Serif TC\',serif;text-shadow:0 2px 0 #4a2a06,0 0 10px #000"></div>'
 +'<div id="hstart" style="position:absolute;left:0;right:0;text-align:center;font-weight:900;color:#ffd75e;font-family:\'Noto Serif TC\',\'Songti TC\',\'Noto Sans TC\',serif;text-shadow:0 3px 0 #5a3206,0 0 18px rgba(255,170,50,.75);letter-spacing:.08em"></div>'
 +'<div id="hhow" style="position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#fff;letter-spacing:.06em"></div>'
++'<div id="hrank" style="position:absolute;text-align:center;font-weight:800;border-radius:999px;cursor:pointer"></div>'
 +'<div id="hz1" style="position:absolute;cursor:pointer"></div><div id="hz2" style="position:absolute;cursor:pointer"></div>'
 +'<div id="hp1" style="position:absolute;text-align:center;font-weight:800;border-radius:999px;cursor:pointer"></div><div id="hp2" style="position:absolute;text-align:center;font-weight:800;border-radius:999px;cursor:pointer"></div></div>'
 +'<div id="hhelp" style="position:absolute;left:0;top:0;right:0;bottom:0;display:none;background:rgba(0,0,0,.82);align-items:center;justify-content:center"><div id="hcard" style="width:86%;max-width:420px;border:3px solid #d4af37;border-radius:20px;background:linear-gradient(#1c120a,#0a0604);padding:22px 20px;color:#f3e6c4;box-shadow:0 0 40px rgba(255,170,50,.4)"></div></div>';
 document.body.appendChild(d);
 const $=id=>d.querySelector('#'+id);
-function pill(el,on,txt,u){el.textContent=txt;el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.fontSize=(34*u)+'px';el.style.lineHeight=(78*u)+'px';el.style.height=(84*u)+'px';el.style.width=(196*u)+'px';el.style.border=(4*u)+'px solid #c9972f';
+function pill(el,on,txt,u){el.textContent=txt;el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.fontSize=(34*u)+'px';el.style.lineHeight=(78*u)+'px';el.style.height=(84*u)+'px';el.style.width=(210*u)+'px';el.style.border=(4*u)+'px solid #c9972f';
   el.style.background=on?'linear-gradient(#f5d268,#d19a24)':'linear-gradient(#14100a,#050403)';el.style.color=on?'#2a1804':'#f3dfa8';}
 function layout(){const W=innerWidth,H=innerHeight;const S=Math.max(W/1024,H/1536),bw=1024*S,bh=1536*S,u=S;const b=$('hbox');
   b.style.width=bw+'px';b.style.height=bh+'px';b.style.left=((W-bw)/2)+'px';b.style.top=((H-bh)/2)+'px';
@@ -1628,7 +1630,8 @@ function layout(){const W=innerWidth,H=innerHeight;const S=Math.max(W/1024,H/153
   const z=(id,x0,y0,x1,y1)=>{const e=$(id);e.style.left=(x0*u)+'px';e.style.top=(y0*u)+'px';e.style.width=((x1-x0)*u)+'px';e.style.height=((y1-y0)*u)+'px';};
   z('hz1',170,1058,855,1240);z('hz2',205,1255,820,1358);
   const p1=$('hp1'),p2=$('hp2');pill(p1,lang==='zh','繁體中文',u);pill(p2,lang==='en','English',u);
-  p1.style.left=(302*u)+'px';p2.style.left=(526*u)+'px';p1.style.top=p2.style.top=(1378*u)+'px';
+  const rk=$('hrank');rk.textContent=lang==='zh'?'排行榜':'RANKING';pill(rk,false,rk.textContent,u);rk.style.width=(210*u)+'px';rk.style.left=(183*u)+'px';rk.style.top=(1378*u)+'px';
+  p1.style.left=(407*u)+'px';p2.style.left=(631*u)+'px';p1.style.top=p2.style.top=(1378*u)+'px';
 }
 function setLang(l){lang=l;window.GLANG=l;try{localStorage.setItem('pinball_lang',l);}catch(e){}layout();}
 function showHelpCard(){const t=TXT[lang];const c=$('hcard');c.innerHTML='<div style="font:900 24px/1.2 sans-serif;color:#ffd75e;text-align:center;margin-bottom:12px">'+t.ht+'</div>'
@@ -1636,13 +1639,83 @@ function showHelpCard(){const t=TXT[lang];const c=$('hcard');c.innerHTML='<div s
   +'<div id="hok" style="margin-top:16px;padding:12px 0;text-align:center;font:800 20px sans-serif;border-radius:14px;background:linear-gradient(#f5d268,#d19a24);color:#2a1804">'+t.ok+'</div>';
   $('hhelp').style.display='flex';c.querySelector('#hok').onclick=()=>{$('hhelp').style.display='none';};}
 d.addEventListener('click',e=>{try{
-  const el=e.target.id;if(el==='hp1'){setLang('zh');return;}if(el==='hp2'){setLang('en');return;}
+  const el=e.target.id;if(el==='hrank'){window.openRank&&window.openRank();return;}if(el==='hp1'){setLang('zh');return;}if(el==='hp2'){setLang('en');return;}
   if(el==='hz1'){if(typeof audioInit==='function')audioInit();d.style.display='none';if(credits<1)insertCoin();startGame();return;}
   if(el==='hz2'){if(typeof audioInit==='function')audioInit();showHelpCard();return;}
 }catch(err){}});
 d.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 window.addEventListener('resize',layout);layout();
 setInterval(function(){try{const want=MOB&&state==='attract';const cur=d.style.display!=='none';if(want&&!cur){layout();d.style.display='block';$('hhelp').style.display='none';}else if(!want&&cur)d.style.display='none';}catch(e){}},200);
+}catch(err){try{console.error(err);}catch(e){}}})();
+/* ---------- 排行榜：本機前十名 + 三個字母（街機式） ---------- */
+(function(){try{
+const KEY='pinball_train_top',NK='pinball_train_name';
+const L=()=>window.GLANG==='zh'?'zh':'en';
+const T={zh:{title:'排行榜',empty:'還沒有紀錄，打一局吧！',close:'關閉',ok:'確定',nw:'新紀錄！',rk:n=>'第 '+n+' 名',nm:'輸入你的名字',pts:'分'},
+         en:{title:'RANKING',empty:'No scores yet. Play a game!',close:'CLOSE',ok:'OK',nw:'NEW RECORD!',rk:n=>'RANK '+n,nm:'ENTER YOUR NAME',pts:''}};
+function load(){let a=[];try{a=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){a=[];}
+  if(!Array.isArray(a))a=[];a=a.filter(x=>x&&isFinite(x.s)).sort((p,q)=>q.s-p.s).slice(0,10);
+  return a;}
+/* 第一次使用排行榜:把舊的單一最高分搬進榜單(只做一次) */
+try{if(localStorage.getItem(KEY)===null){const h=parseInt(localStorage.getItem('pinball_train_hi')||'0',10)||0;localStorage.setItem(KEY,JSON.stringify(h>0?[{s:h,n:'---'}]:[]));}}catch(e){}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,10)));}catch(e){}}
+function rankOf(s){const a=load();let i=0;while(i<a.length&&a[i].s>=s)i++;return i<10?i:-1;}
+const fm=n=>Math.round(n).toLocaleString('en-US');
+const o=document.createElement('div');o.id='rank';
+o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:rgba(5,3,2,.96);display:none;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#f3e6c4';
+document.body.appendChild(o);
+for(const ev of['touchstart','touchend'])o.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+o.addEventListener('touchmove',e=>{e.stopPropagation();e.preventDefault();},{passive:false});
+let mode='',cur=null,letters=[0,0,0],slot=0,hl=-1;
+const ch=i=>String.fromCharCode(65+((i%26)+26)%26);
+function btn(id,txt,w){return '<div id="'+id+'" style="display:inline-block;min-width:'+w+'px;padding:12px 18px;margin:6px;text-align:center;font:800 22px sans-serif;border-radius:14px;background:linear-gradient(#f5d268,#d19a24);color:#2a1804;cursor:pointer">'+txt+'</div>';}
+function box(inner){return '<div style="width:92%;max-width:440px;max-height:96vh;overflow:auto;border:3px solid #d4af37;border-radius:20px;background:linear-gradient(#1c120a,#0a0604);padding:18px 16px;box-shadow:0 0 40px rgba(0,0,0,.8);text-align:center">'+inner+'</div>';}
+function drawList(){const t=T[L()],a=load();const rh='clamp(30px,5.4vh,46px)';
+  let h='<div style="font:900 30px/1.2 \'Noto Serif TC\',serif;color:#ffd75e;margin-bottom:10px;letter-spacing:.08em">'+t.title+'</div>';
+  if(!a.length)h+='<div style="font:600 20px/1.6 sans-serif;margin:24px 0">'+t.empty+'</div>';
+  for(let i=0;i<a.length;i++){const on=i===hl;
+    h+='<div style="display:flex;align-items:center;height:'+rh+';margin:3px 0;padding:0 12px;border-radius:10px;font:800 clamp(18px,3.2vh,26px) monospace;'+(on?'background:linear-gradient(#f5d268,#d19a24);color:#2a1804':'background:rgba(255,255,255,.06);color:'+(i<3?'#ffe27a':'#f3e6c4'))+'">'
+      +'<span style="width:12%;text-align:left">'+(i+1)+'</span><span style="width:26%;text-align:left;letter-spacing:.12em">'+a[i].n+'</span><span style="flex:1;text-align:right">'+fm(a[i].s)+'</span></div>';}
+  h+='<div style="margin-top:10px">'+btn('rk_close',t.close,120)+'</div>';
+  o.innerHTML=box(h);mode='list';o.querySelector('#rk_close').onclick=close;}
+function drawEntry(){const t=T[L()];
+  let h='<div style="font:900 28px/1.2 sans-serif;color:#7dffb0">'+t.nw+'</div>'
+   +'<div style="font:900 40px/1.2 sans-serif;color:#ffd75e;margin:6px 0">'+t.rk(cur.rank+1)+'</div>'
+   +'<div style="font:800 28px monospace;color:#fff;margin-bottom:8px">'+fm(cur.s)+' '+t.pts+'</div>'
+   +'<div style="font:700 18px sans-serif;color:#d8c9a6;margin-bottom:6px">'+t.nm+'</div><div style="display:flex;justify-content:center;gap:12px">';
+  for(let i=0;i<3;i++){const on=i===slot;
+    h+='<div style="width:78px"><div data-up="'+i+'" style="padding:10px 0;font:900 28px sans-serif;border-radius:12px;background:#3a2a12;color:#ffd75e;cursor:pointer">▲</div>'
+     +'<div data-slot="'+i+'" style="margin:6px 0;padding:6px 0;font:900 56px/1.1 monospace;border-radius:12px;border:3px solid '+(on?'#7dffb0':'#8a6a2a')+';background:#0e0904;color:#fff">'+ch(letters[i])+'</div>'
+     +'<div data-dn="'+i+'" style="padding:10px 0;font:900 28px sans-serif;border-radius:12px;background:#3a2a12;color:#ffd75e;cursor:pointer">▼</div></div>';}
+  h+='</div><div style="margin-top:12px">'+btn('rk_ok',t.ok,160)+'</div>';
+  o.innerHTML=box(h);mode='entry';
+  o.querySelectorAll('[data-up]').forEach(e=>e.onclick=()=>{const i=+e.dataset.up;slot=i;letters[i]=(letters[i]+1)%26;drawEntry();});
+  o.querySelectorAll('[data-dn]').forEach(e=>e.onclick=()=>{const i=+e.dataset.dn;slot=i;letters[i]=(letters[i]+25)%26;drawEntry();});
+  o.querySelectorAll('[data-slot]').forEach(e=>e.onclick=()=>{slot=+e.dataset.slot;drawEntry();});
+  o.querySelector('#rk_ok').onclick=commit;}
+function commit(){const n=letters.map(ch).join('');try{localStorage.setItem(NK,n);}catch(e){}
+  const a=load().filter(x=>x.n!=='---'||true);a.push({s:cur.s,n:n});a.sort((p,q)=>q.s-p.s);const top=a.slice(0,10);
+  hl=top.findIndex(x=>x.s===cur.s&&x.n===n);save(top);cur=null;drawList();}
+function open(){o.style.display='flex';}
+function close(){o.style.display='none';mode='';cur=null;hl=-1;}
+window.openRank=function(){hl=-1;drawList();open();};
+window.rankOnGameOver=function(score){try{score=Math.round(score);if(!(score>0))return;const r=rankOf(score);if(r<0)return;
+  let nm='AAA';try{nm=(localStorage.getItem(NK)||'AAA').toUpperCase().replace(/[^A-Z]/g,'A').padEnd(3,'A').slice(0,3);}catch(e){}
+  letters=[0,1,2].map(i=>nm.charCodeAt(i)-65);slot=0;cur={s:score,rank:r};
+  setTimeout(()=>{if(state==='attract'){drawEntry();open();}},1800);}catch(e){}};
+window.addEventListener('keydown',e=>{if(o.style.display==='none')return;
+  const k=e.key;let used=true;
+  if(mode==='entry'){
+    if(/^[a-zA-Z]$/.test(k)){letters[slot]=k.toUpperCase().charCodeAt(0)-65;slot=Math.min(2,slot+1);drawEntry();}
+    else if(k==='ArrowUp'){letters[slot]=(letters[slot]+1)%26;drawEntry();}
+    else if(k==='ArrowDown'){letters[slot]=(letters[slot]+25)%26;drawEntry();}
+    else if(k==='ArrowLeft'||k==='Backspace'){slot=Math.max(0,slot-1);drawEntry();}
+    else if(k==='ArrowRight'){slot=Math.min(2,slot+1);drawEntry();}
+    else if(k==='Enter'){commit();}else used=false;
+  }else{if(k==='Enter'||k==='Escape'||k===' ')close();else used=false;}
+  if(used){e.preventDefault();e.stopImmediatePropagation();}},true);
+/* 桌機：待機畫面按 R 看排行榜 */
+window.addEventListener('keydown',e=>{if(o.style.display!=='none')return;if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey&&typeof state!=='undefined'&&state==='attract'){e.preventDefault();window.openRank();}});
 }catch(err){try{console.error(err);}catch(e){}}})();
 </script>
 </body></html>

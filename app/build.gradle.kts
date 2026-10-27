@@ -10,8 +10,8 @@ android {
         applicationId = "app.pinball"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "3.10.3"
+        versionCode = 7
+        versionName = "3.10.4"
     }
 
     signingConfigs {
