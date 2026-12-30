@@ -1,5 +1,5 @@
 import subprocess,base64,glob,re,os
-VER='v2.3';b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+VER='v2.4';b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 subprocess.check_call('npx esbuild main.js --bundle --minify --format=iife --outfile=b.js --log-level=warning',shell=True)
 src=''.join(open(f,encoding='utf8').read() for f in ['main.js','game.js','layout.js','page.html']);ch=''.join(sorted(set(c for c in src if ord(c)>0x2000 or 32<=ord(c)<127)))
 open('ch.txt','w').write(ch)

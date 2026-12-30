@@ -5,7 +5,7 @@ import {OX,W2,H2,F,FI,CX,R,S,U,P,Vof,Yof,cut,laneX,laneU,laneXY,REST_V,REST_Y,EN
 import {HOLES,BUMPERS,TARGETS,TRACK,SLINGS} from './layout.js';
 import LJ0 from './lamps.json';
 const LJ={...LJ0,con2:[1099,1227,26,18,'b']},XC=W2/2-OX;
-const VER='v2.3',Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),A=window.__A;
+const VER='v2.4',Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),A=window.__A;
 const LS={g(k,d){try{const v=localStorage.getItem('we2_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},s(k,v){try{localStorage.setItem('we2_'+k,JSON.stringify(v));}catch(e){}}};
 const TOUCH=Q.has('touch')||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);if(TOUCH)document.body.classList.add('touch');
 const RANK=['見習生','司爐','掌鑰匙的人','礦場老手','號誌員','煞車英雄','尋寶人','高射砲手','傳奇車長'];
@@ -130,14 +130,17 @@ function boot([iL,iO,iT,iP,iM,iB,iK,iF]){
  document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{diff=b.dataset.d;LS.s('diff',diff);menu();});$('chl').onclick=()=>{sel=Math.max(0,sel-1);menu();};$('chr').onclick=()=>{sel=Math.min(reach,sel+1);menu();};
  function go(){au.init();$('menu').classList.remove('on');$('end').classList.remove('on');$('pz').classList.remove('on');paused=false;mq.length=0;mt=0;ds=0;g.start(diff,sel);au.p('horn');}
  function home(){g.reset();$('end').classList.remove('on');$('pz').classList.remove('on');paused=false;au.resume();$('menu').classList.add('on');menu();}
- $('go').onclick=go;$('again').onclick=go;$('home').onclick=home;$('quit').onclick=home;$('res').onclick=()=>pause(false);const pl=()=>g.state==='play'||g.state==='launch';
- function pause(v){if(v&&!pl())return;paused=v;$('pz').classList.toggle('on',v);v?au.suspend():au.resume();}
+ $('go').onclick=go;$('again').onclick=go;$('home').onclick=home;$('quit').onclick=home;$('res').onclick=()=>pause(false);$('pz').onclick=()=>{if(autoP&&paused)pause(false);};const pl=()=>g.state==='play'||g.state==='launch';
+ /* 自動暫停(autoP):任何按鍵、複合鍵或切視窗讓遊戲失去鍵盤,都停住,點畫面任何地方就繼續 */
+ let autoP=false;function pause(v,a){if(v&&!pl())return;if(v&&paused)return;paused=v;autoP=!!(v&&a);$('pt').textContent=autoP?'已自動暫停':'暫停中';$('res').textContent=autoP?'點一下繼續':'繼續';$('pz').classList.toggle('auto',autoP);$('pz').classList.toggle('on',v);v?au.suspend():au.resume();}
  const tg=()=>{$('bs').textContent=sOn?'音效 開':'音效 關';$('bm').textContent=mOn?'音樂 開':'音樂 關';};$('bs').onclick=()=>{sOn=!sOn;LS.s('snd',sOn);au.setS(sOn);tg();};$('bm').onclick=()=>{mOn=!mOn;LS.s('mus',mOn);au.setM(mOn);tg();};$('bp').onclick=()=>pause(!paused);const vb=()=>{$('bv').textContent=full?'整張檯面':'跟著球';$('bv').style.display=innerWidth/innerHeight>1.45?'':'none';};$('bv').onclick=()=>{full=!full;LS.s('full',full);vb();};addEventListener('resize',vb);
  document.querySelectorAll('button').forEach(b=>{b.addEventListener('pointerup',()=>b.blur());b.tabIndex=-1;});
- const K={},KL=['KeyZ','ArrowLeft'],KR=['Slash','ArrowRight'],KP=['Space','ArrowDown'],tch=new Map();let mL=0,mR=0;const flips=()=>{let l=KL.some(k=>K[k])||mL,r=KR.some(k=>K[k])||mR;for(const s of tch.values())s?r=1:l=1;g.flip(0,!!l&&!paused);g.flip(1,!!r&&!paused);};
+ const K={},KL=['KeyF','KeyZ','ArrowLeft'],KR=['KeyJ','Slash','ArrowRight'],KP=['Space','ArrowDown'],tch=new Map();let mL=0,mR=0;const flips=()=>{let l=KL.some(k=>K[k])||mL,r=KR.some(k=>K[k])||mR;for(const s of tch.values())s?r=1:l=1;g.flip(0,!!l&&!paused);g.flip(1,!!r&&!paused);};
  const chg=v=>{if(paused)return;const c=g.balls.some(b=>b.mode==='cup'&&!b.auto);if(v&&c){g.charging=true;g.charge=0;}else if(!v&&g.charging)g.plunge();};
- addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const c=e.code;if([...KL,...KR,...KP,'ArrowUp','Enter'].includes(c))e.preventDefault();if(e.repeat)return;au.init();K[c]=1;if(c==='Enter'||c==='NumpadEnter'||(c==='Space'&&g.state==='attract')){if(paused)pause(false);else if($('menu').matches('.on')||$('end').matches('.on'))go();return;}if(c==='Escape'||c==='KeyP'){pause(!paused);return;}if(KP.includes(c))chg(true);flips();});
- addEventListener('keyup',e=>{K[e.code]=0;if(KP.includes(e.code))chg(false);flips();});const clr=()=>{for(const k in K)K[k]=0;tch.clear();mL=mR=0;g.charging=false;g.charge=0;flips();};addEventListener('blur',clr);document.addEventListener('visibilitychange',()=>{if(document.hidden){clr();pause(true);}});
+ /* BL:玩的時候會把鍵盤帶去瀏覽器選單、說明、尋找的鍵,先擋掉;擋不住的(視窗鍵等)由 blur 自動暫停 */
+ const BL=['Tab','AltLeft','AltRight','ContextMenu','F1','F3','F5','F6','F7','F10'];let kb=false;
+ addEventListener('keydown',e=>{const c=e.code;kb=true;if(pl()&&!paused&&BL.includes(c)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();if(e.metaKey||(e.ctrlKey||e.altKey)&&!(pl()&&[...KL,...KR,...KP].includes(c)))return;if([...KL,...KR,...KP,'ArrowUp','Enter'].includes(c))e.preventDefault();if(e.repeat)return;au.init();K[c]=1;if(c==='Enter'||c==='NumpadEnter'||(c==='Space'&&g.state==='attract')){if(paused)pause(false);else if($('menu').matches('.on')||$('end').matches('.on'))go();return;}if(c==='Escape'||c==='KeyP'){pause(!paused);return;}if(KP.includes(c))chg(true);flips();});
+ addEventListener('keyup',e=>{if(pl()&&!paused&&/^Alt/.test(e.code))e.preventDefault();K[e.code]=0;if(KP.includes(e.code))chg(false);flips();});const clr=()=>{for(const k in K)K[k]=0;tch.clear();mL=mR=0;g.charging=false;g.charge=0;flips();};addEventListener('blur',()=>{clr();if(!TOUCH||kb)pause(true,1);});document.addEventListener('visibilitychange',()=>{if(document.hidden){clr();pause(true,1);}});
  $('c').addEventListener('pointerdown',e=>{e.preventDefault();au.init();if(e.pointerType==='mouse'){if(e.button===2)mR=1;else if(e.clientX<innerWidth/2)mL=1;else mR=1;}else tch.set(e.pointerId,e.clientX>innerWidth/2);flips();});const up=e=>{if(e.pointerType==='mouse')mL=mR=0;else tch.delete(e.pointerId);flips();};addEventListener('pointerup',up);addEventListener('pointercancel',up);
  const lb=$('lb');lb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au.init();try{lb.setPointerCapture(e.pointerId);}catch(_){}chg(true);});for(const n of['pointerup','pointercancel'])lb.addEventListener(n,()=>chg(false));['contextmenu','gesturestart','selectstart'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
  let uT=0;const pips=$('chp');for(let i=0;i<8;i++)pips.append(document.createElement('s'));
