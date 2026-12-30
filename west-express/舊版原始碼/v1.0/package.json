@@ -1,0 +1,19 @@
+{
+  "name": "we3",
+  "version": "1.0.0",
+  "description": "",
+  "type":"module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/noto-sans-tc": "^6.0.0",
+    "@fontsource/noto-serif-tc": "^6.0.0",
+    "@fontsource/rye": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  }
+}

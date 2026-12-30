@@ -1,0 +1,12 @@
+{
+ "name": "west-express",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@fontsource/rye": "^6.0.0",
+  "three": "^0.170.0"
+ },
+ "devDependencies": {
+  "esbuild": "^0.28.2"
+ }
+}

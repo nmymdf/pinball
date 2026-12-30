@@ -19,6 +19,7 @@
 | `ios-handoff/store/` | App Store 名稱、說明、關鍵字、審核備註、年齡分級答案 |
 | `ios-handoff/assets/icon-1024.png` | App Store 圖示(1024、無透明) |
 | `ios-handoff/check-store-words.sh` | 送審前檢查:放進 iPhone 版的檔案不得出現其他手機平台的字 |
+| `west-express/` | 另一個獨立的遊戲「西部特快」,見最下面 |
 | `docs/privacy.html` | 隱私權說明頁(App Store 要填網址) |
 | `docs/` 其他檔案 | 舊的網頁版(只能用 Safari 加到主畫面),**不是上架用的,不要拿來上架** |
 
@@ -35,7 +36,6 @@
 
 ## 常用指令
 ```
-bash v2/build.sh   # (爸爸這邊 Claude 的工作區)把原始碼合成單一 HTML
 bash ios-handoff/check-store-words.sh app/src/main/assets/index.html
 ```
 Android 打包:推上 `main`,GitHub Actions 自動打包,版本號改 `app/build.gradle.kts`(詳見 READFIRST 的打包說明)。
@@ -44,22 +44,15 @@ Android 打包:推上 `main`,GitHub Actions 自動打包,版本號改 `app/build
 - 遊戲 v3.10.4(新增本機排行榜);Android v3.10.4;iPhone:尚未開始(交接文件已備妥)
 - 已決定:App Store 英文名稱用 Railroad Robbery;iPhone 與 iPad 都支援(通用 App)
 
-## 第二個遊戲:West Express(2026-12-30 補,待原開發對話確認)
-> 這個 repo 裡**找不到 West Express 的程式**,可能只在原開發對話。動手前先確認有沒有上傳。
-> 上面「只有一張檯面」指的是鐵道劫案。West Express 是**完全獨立**的另一個遊戲,不要和鐵道劫案混在一起。
+## 第二個遊戲：西部特快 West Express（獨立資料夾 `west-express/`）
+> **要改 West Express，先讀 `west-express/CLAUDE.md`**，決定、失敗經驗、規則、做法、下一步都在那裡。
+> 它和鐵道劫案**完全獨立**，不共用程式。上面「只有一張檯面」指的是鐵道劫案。
 
-**已決定**
-- 先做電腦版;只給 Archie 自己和家人玩。iPad 用私人網頁連結開,不上架。
-- 檯面用 Archie 請 ChatGPT 做的圖(火車、城堡、瀑布、礦車),Claude 負責遊戲,不自己做 3D 模型當美術。
-- 目前這版(用新圖做的)他很滿意,**照這個方向繼續**。
-- 關卡邏輯由 Claude 設計,但要合理、好玩:例如洞把球吞進去、加分,再從合理的地方彈出來。
-- 從右邊發球;畫面中央的燈號要平貼檯面,球要能通過。
+- 2026-12-30 已從原開發對話補齊：遊戲 v2.3、全部好讀的原始碼、檯面圖、示意圖、測試程式。
+- 只給 Archie 和家人玩：電腦直接開 HTML，iPad 用他的私人網頁。不上架、不打包安裝檔，也**不屬於** iPhone 版的範圍（`ios-handoff/` 不用提它）。
+- 狀態：等 Archie 試玩 v2.3 的感想。
+- 只改 `west-express/` 時，commit 訊息加 `[skip ci]`，免得重新打包鐵道劫案。
 
-**還想要**
-- 檯面更長、更有空間感,看起來像一整台機器。
-- 有一個洞把球送到上面三顆彈射柱。
-
-**試過、不要再做**
-- 霓虹未來城:單調、太難,已放棄。
-- 直接用透視圖當檯面的第一版:比例被壓扁,不能玩。**比例最重要。**
-- 從零重做的 3D 版:可打的東西太少、下方空一大塊、球不像金屬。
+## 鐵道劫案原始碼的狀況（2026-12-30）
+- `v2/build.sh` 和分檔的原始碼**不在這個 repo，原開發對話的工作區裡也已經找不到**。能改的就是 `app/src/main/assets/index.html`：程式是好讀的，圖片等素材內嵌在同一檔。改遊戲直接改這份，不要再找 `v2/`。
+- `pinball-desktop.html`（電腦版）目前停在 **v3.9.1**，比遊戲主檔 v3.10.4 舊。要不要更新，先問 Archie。

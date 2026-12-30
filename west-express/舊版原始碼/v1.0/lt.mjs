@@ -1,0 +1,2 @@
+import {createGame} from './game.js';
+for(const d of ['easy','normal','hard']){for(let c=.12;c<=1;c+=.08){const r={};for(let k=0;k<12;k++){const g=createGame(d);g.start(d);g.charge=c+Math.random()*.02;g.plunge();let o='?';for(let i=0;i<480&&o==='?';i++){for(const e of g.update(1/120)){if(e.t==='lane')o='lane'+e.i;if(e.t==='bump')o='bump';if(e.t==='spin')o='leftorb';}const b=g.balls[0];if(b.mode==='lane')o='back';else if(b.x>7&&b.x<9.1&&b.y>14)o='rorb';}r[o]=(r[o]||0)+1;}console.log(d,c.toFixed(2),JSON.stringify(r));}}
