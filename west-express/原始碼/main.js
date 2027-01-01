@@ -5,7 +5,7 @@ import {OX,W2,H2,F,FI,CX,R,S,U,P,Vof,Yof,cut,laneX,laneU,laneXY,REST_V,REST_Y,EN
 import {HOLES,BUMPERS,TARGETS,TRACK,SLINGS} from './layout.js';
 import LJ0 from './lamps.json';
 const LJ={...LJ0,con2:[1099,1227,26,18,'b']},XC=W2/2-OX;
-const VER='v2.4',Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),A=window.__A;
+const VER='v2.5',Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),A=window.__A;
 const LS={g(k,d){try{const v=localStorage.getItem('we2_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},s(k,v){try{localStorage.setItem('we2_'+k,JSON.stringify(v));}catch(e){}}};
 const TOUCH=Q.has('touch')||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);if(TOUCH)document.body.classList.add('touch');
 const RANK=['見習生','司爐','掌鑰匙的人','礦場老手','號誌員','煞車英雄','尋寶人','高射砲手','傳奇車長'];
@@ -176,7 +176,6 @@ function boot([iL,iO,iT,iP,iM,iB,iK,iF]){
   for(let i=0;i<PN;i++){const d=pd[i];if(d.l<=0){ps[i]=0;continue;}d.l-=dt;d.vy+=d.g*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;const f=Math.max(0,d.l/d.m);pp[i*3]=d.x;pp[i*3+1]=-d.y;const k=d.a?1:f;pc[i*4]=d.c.r*k;pc[i*4+1]=d.c.g*k;pc[i*4+2]=d.c.b*k;pc[i*4+3]=d.a?d.a*f*Math.min(1,(1-f)*6):0;ps[i]=d.s*(d.a?1+(d.gr-1)*(1-f):1);}for(const k in pG.attributes)pG.attributes[k].needsUpdate=true;
   rings.forEach(m=>{const u=m.userData;if(u.l<=0){m.visible=false;return;}u.l-=dt;const f=1-Math.max(0,u.l/.5);m.scale.set(40+u.s*f,(40+u.s*f)*.55,1);m.material.uniforms.f.value=f;});
   drawD(dt);view(dt);}
- const mode=()=>au.mode(!pl()?(g.state==='over'?'over':'attract'):g.mb||g.m===7?'multi':g.m===4||g.m===6?'storm':g.m===5?'night':g.m===3?'duel':'main');
- function step(dt){if(!paused)for(const e of g.update(dt))H[e.t]&&H[e.t](e);mode();if(cT>0){cT-=dt;if(cT<=0)$('card').className='';}showMsg(dt);hud(dt);update(dt);}
+ function step(dt){if(!paused)for(const e of g.update(dt))H[e.t]&&H[e.t](e);if(cT>0){cT-=dt;if(cT<=0)$('card').className='';}showMsg(dt);hud(dt);update(dt);}
  window.__step=(n,dt=1/60)=>{for(let i=0;i<n;i++)step(dt);};window.__frame=()=>{rd.render(sc,cam);};menu();tg();vb();$('menu').classList.add('on');$('load').remove();if(Q.has('manual')){window.__ready=1;return;}
  let last=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;step(dt);rd.render(sc,cam);};requestAnimationFrame(loop);window.__ready=1;}
